@@ -1,19 +1,17 @@
 import os
-import io
-import joblib
-import numpy as np
 from flask import Flask, request, jsonify
 from flask_cors import CORS
-import cv2
+from werkzeug.utils import secure_filename  # <- Import necesario
+import joblib
 from utils.predict import predecir_imagen
-
 
 app = Flask(__name__)
 CORS(app)
 
-MODEL_PATH = "modelo/fuzzy_model.pkl"
-print("Cargando modelo Fuzzy C-Means...")
+UPLOAD_FOLDER = os.path.join(os.path.dirname(__file__), "data")
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
+MODEL_PATH = "modelo/fuzzy_model.pkl"
 try:
     fuzzy_model = joblib.load(MODEL_PATH)
     cntr = fuzzy_model["cntr"]
@@ -24,6 +22,23 @@ try:
 except Exception as e:
     print("Error cargando modelo Fuzzy:", e)
     cntr, scaler, mapa_clusters, m = None, None, None, 2
+    fuzzy_model = None
+
+
+@app.route('/upload', methods=['POST'])
+def upload_file():
+    if 'file' not in request.files:
+        return jsonify({'error': 'No file part'}), 400
+    
+    file = request.files['file']
+    if file.filename == '':
+        return jsonify({'error': 'No selected file'}), 400
+
+    filename = secure_filename(file.filename)
+    filepath = os.path.join(UPLOAD_FOLDER, filename)
+    file.save(filepath)
+
+    return jsonify({'filename': filename})
 
 
 @app.route("/predict", methods=["POST"])
@@ -40,6 +55,5 @@ def predict():
     resultado = predecir_imagen(nombre, fuzzy_model)
     return jsonify(resultado)
 
-    
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)

@@ -46,4 +46,5 @@ def predecir_imagen(nombre_archivo, modelo, carpeta="data/"):
         "cluster_index": cluster_pred,
         "membership": u_pred.flatten().round(4).tolist(),
         "features": features.round(4).tolist(),
+        "mapa_clusters": mapa_clusters  
     }

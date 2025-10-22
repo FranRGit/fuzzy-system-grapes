@@ -1,0 +1,44 @@
+<div class="w-screen h-screen flex flex-col items-center justify-center bg-gradient-to-tr from-gray-900 via-purple-900 to-indigo-900 p-6">
+  <h1 class="text-4xl md:text-5xl font-extrabold text-white mb-8 text-center tracking-wide drop-shadow-lg">
+     Fuzzy System: Detection of Grapes Diseases
+  </h1>
+  <!-- Selector y botón -->
+  <div class="w-full max-w-md flex flex-col items-center mb-8">
+    <input type="file"
+           (change)="onFileSelected($event)"
+           class="block w-full text-sm mb-4 text-white bg-white/10 border border-white/20 rounded-lg p-4 cursor-pointer hover:bg-white/20 transition-colors"/>
+    <button (click)="upload()"
+            [disabled]="uploading"
+            class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-3 rounded-xl shadow-lg transition-all duration-300">
+      {{ uploading ? 'Subiendo...' : 'Subir y Clasificar' }}
+    </button>
+  </div>
+
+  <!-- Contenedor de resultados: imagen + panel -->
+  <div *ngIf="result" class="flex flex-col md:flex-row gap-8 items-start justify-center w-full max-w-4xl">
+
+    <!-- Imagen subida -->
+    <div *ngIf="previewUrl" class="flex justify-center">
+      <img [src]="previewUrl"
+            class="w-64 h-64 object-cover rounded-xl shadow-2xl border border-white/20"/>
+    </div>
+
+    <!-- Panel de resultados -->
+    <div class="bg-black/30 backdrop-blur-lg p-8 rounded-3xl shadow-2xl w-full max-w-sm hover:scale-105 transition-transform duration-300">
+
+      <!-- Cluster asignado -->
+      <p class="text-white font-bold text-lg mb-2">Pertenece a:</p>
+      <p class="text-indigo-400 text-2xl font-extrabold mb-4">{{ result }}</p>
+
+      <!-- Tabla de grados de pertenencia -->
+      <p class="text-white font-semibold mb-2">Grados de pertenencia:</p>
+      <table class="w-full text-white text-left border-collapse">
+        <tr class="border-b border-white/20" *ngFor="let key of clusterKeys">
+          <td class="py-1 pr-4 font-medium">{{ fuzzyPrediction.mapa_clusters[key] }}</td>
+          <td class="py-1">{{ fuzzyPrediction.membership[key] | number:'1.2-2' }}</td>
+        </tr>
+      </table>
+
+    </div>
+  </div>
+</div>
